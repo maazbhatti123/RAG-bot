@@ -4,7 +4,8 @@ from dotenv import load_dotenv
 import streamlit as st
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_openai import OpenAIEmbeddings
+# from langchain_openai import OpenAIEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 import logging
 from assistant import Assistant
@@ -30,11 +31,15 @@ if __name__ == "__main__":
         loader = PyPDFLoader(pdf_path)
         docs = loader.load()
         text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=4000, chunk_overlap=200
+            chunk_size=2000, chunk_overlap=200
         )
         splits = text_splitter.split_documents(docs)
+        
 
-        embedding_function = OpenAIEmbeddings()
+      #   embedding_function = OpenAIEmbeddings()
+        embedding_function = HuggingFaceEmbeddings(
+            model_name="sentence-transformers/all-MiniLM-L6-v2"
+         )
         persistent_path = "./data/vectorstore"
 
         vectorstore = Chroma.from_documents(
@@ -56,7 +61,7 @@ if __name__ == "__main__":
       st.session_state.customer = customer_data
    if "message" not in st.session_state:
       st.session_state.messages = [{"role": "ai", "content": WELCOME_MESSAGE }]
-   llm = ChatGroq()
+   llm = ChatGroq(model="openai/gpt-oss-20b")
 
 
    Assistant = Assistant(

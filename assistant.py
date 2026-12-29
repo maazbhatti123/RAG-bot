@@ -20,7 +20,7 @@ class Assistant:
         self.chain = self._get_conversation_chain()
 
     def get_response(self, user_input):
-        return self.chain.invoke(user_input)
+        return self.chain.stream(user_input)
 
     def _get_conversation_chain(self):
          prompt = ChatPromptTemplate(
@@ -39,7 +39,7 @@ class Assistant:
              {
                 "retrieved_policy_information":self.vector_store.as_retriever(),
                 "employee_information":lambda x :self.employee_information,
-                "user_inout": RunnablePassthrough(),
+                "user_input": RunnablePassthrough(),
                 "conversation_history": lambda x: self.messages,
              }
              | prompt
