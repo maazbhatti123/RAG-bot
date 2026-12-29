@@ -8,6 +8,9 @@ from langchain_openai import OpenAIEmbeddings
 from langchain_chroma import Chroma
 import logging
 from assistant import Assistant
+from prompts import SYSTEM_PROMPT,WELCOME_MESSAGE
+from langchain_groq import ChatGroq
+from gui import AssistantGUI
 
 if __name__ == "__main__":
 
@@ -46,6 +49,24 @@ if __name__ == "__main__":
         st.error(f"Failed to initialize vector store: {str(e)}")
         return None
 
-   user_data = get_user_data()
-   vector_store = init_vector_store("data/umbrealla_onboarding.pdf")
- 
+   customer_data = get_user_data()
+   vector_store = init_vector_store("data/umbrella_corp_policies.pdf")
+
+   if "customer" not in st.session_state:
+      st.session_state.customer = customer_data
+   if "message" not in st.session_state:
+      st.session_state.messages = [{"role": "ai", "content": WELCOME_MESSAGE }]
+   llm = ChatGroq()
+
+
+   Assistant = Assistant(
+      system_prompt=SYSTEM_PROMPT,
+      llm=llm,
+      message_history=st.session_state.messages,
+      vector_store=vector_store,
+      employee_information=st.session_state.customer,
+
+   )
+
+   gui = AssistantGUI(Assistant)
+   gui.render()
