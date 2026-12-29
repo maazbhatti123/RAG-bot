@@ -36,8 +36,13 @@ class Assistant:
 
          chain = (
              {
-             "retrieved_policy_information":self.vector_store.as_retriever(),
-             "employee_information":lambda x :self.employee_information,
-             "user_inout": RunnablePassthrough(),
+                "retrieved_policy_information":self.vector_store.as_retriever(),
+                "employee_information":lambda x :self.employee_information,
+                "user_inout": RunnablePassthrough(),
+                "conversation_history": lambda x: self.messages,
              }
+             | prompt
+             | llm
+             | output_parser
          )
+         return chain
